@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Achterstevoren</title>
+  <meta name="description" content="Partyspel voor drie spelers: spreek in, luister achterstevoren, doe na en raad.">
+  <meta name="theme-color" content="#15122e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Achterstevoren">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- Startscherm -->
+  <section class="screen" data-screen="start">
+    <div class="content">
+      <p class="eyebrow">3 spelers · 1 telefoon</p>
+      <h1>Achter&shy;stevoren</h1>
+      <ol class="steps">
+        <li><span class="dot p1"></span><span><strong>Speler 1</strong> spreekt in het geheim een woord of korte zin in.</span></li>
+        <li><span class="dot p2"></span><span><strong>Speler 2</strong> hoort dat achterstevoren en doet de klanken zo goed mogelijk na.</span></li>
+        <li><span class="dot p3"></span><span><strong>Speler 3</strong> hoort die imitatie weer omgedraaid en raadt hardop wat speler 1 zei.</span></li>
+      </ol>
+      <p class="note">Zet het geluid van je telefoon aan. Speler 2 en 3 mogen het origineel niet horen.</p>
+      <p class="note install-hint" hidden>Tip: tik in Safari op <strong>Deel</strong> › <strong>Zet op beginscherm</strong> om de app te installeren.</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="start">Start ronde</button>
+    </div>
+  </section>
+
+  <!-- Speler 1: opnemen -->
+  <section class="screen" data-screen="p1" data-player="1" hidden>
+    <header class="topbar">
+      <span class="chip">Speler 1</span>
+      <button class="link" type="button" data-action="abort">Stoppen</button>
+    </header>
+    <div class="content">
+      <h2>Spreek in het geheim iets in</h2>
+      <p class="lead">Kies een woord of korte zin. Zorg dat de anderen niet meeluisteren.</p>
+      <div class="recorder">
+        <div class="rec-status">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span class="rec-label" role="status" aria-live="polite">Microfoon uit</span>
+          <span class="rec-time"></span>
+        </div>
+        <div class="meter" aria-hidden="true"><div class="meter-fill"></div></div>
+        <div class="rec-error" data-when="error" role="alert">
+          <strong class="err-title"></strong>
+          <p class="err-text"></p>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="rec-start" data-when="idle">● Start opname</button>
+      <button class="btn danger big" type="button" data-action="rec-stop" data-when="recording">■ Stop opname</button>
+      <button class="btn big" type="button" disabled data-when="busy"><span class="busy-label">Even geduld…</span></button>
+      <button class="btn primary big" type="button" data-action="rec-start" data-when="error">Opnieuw proberen</button>
+      <button class="btn primary big" type="button" data-action="p1-done" data-when="done">Klaar, geef door</button>
+      <button class="btn secondary" type="button" data-action="rec-start" data-when="done">↺ Opnieuw opnemen</button>
+    </div>
+  </section>
+
+  <!-- Doorgeven aan speler 2 -->
+  <section class="screen handoff" data-screen="handoff2" data-player="2" hidden>
+    <div class="content center">
+      <div class="handoff-icon" aria-hidden="true">📱</div>
+      <h2>Geef de telefoon aan speler 2</h2>
+      <p class="lead">Speler 1: niets verklappen!</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="to-p2">Ik ben speler 2</button>
+    </div>
+  </section>
+
+  <!-- Speler 2: luisteren en nadoen -->
+  <section class="screen" data-screen="p2" data-player="2" hidden>
+    <header class="topbar">
+      <span class="chip">Speler 2</span>
+      <button class="link" type="button" data-action="abort">Stoppen</button>
+    </header>
+    <div class="content">
+      <h2>Luister en doe het na</h2>
+      <p class="lead">Dit is de opname van speler 1, <strong>achterstevoren</strong>. Luister zo vaak als je wilt en spreek daarna precies die klanken in.</p>
+      <button class="btn play big" type="button" data-action="play-rev-original"
+              data-label="▶ Speel achterstevoren af" data-disable-when="recording busy">▶ Speel achterstevoren af</button>
+      <div class="recorder">
+        <div class="rec-status">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span class="rec-label" role="status" aria-live="polite">Microfoon uit</span>
+          <span class="rec-time"></span>
+        </div>
+        <div class="meter" aria-hidden="true"><div class="meter-fill"></div></div>
+        <div class="rec-error" data-when="error" role="alert">
+          <strong class="err-title"></strong>
+          <p class="err-text"></p>
+        </div>
+        <button class="btn play small" type="button" data-action="play-draft" data-when="done"
+                data-label="▶ Beluister je imitatie">▶ Beluister je imitatie</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="rec-start" data-when="idle">● Neem imitatie op</button>
+      <button class="btn danger big" type="button" data-action="rec-stop" data-when="recording">■ Stop opname</button>
+      <button class="btn big" type="button" disabled data-when="busy"><span class="busy-label">Even geduld…</span></button>
+      <button class="btn primary big" type="button" data-action="rec-start" data-when="error">Opnieuw proberen</button>
+      <button class="btn primary big" type="button" data-action="p2-done" data-when="done">Bevestig en geef door</button>
+      <button class="btn secondary" type="button" data-action="rec-start" data-when="done">↺ Opnieuw opnemen</button>
+    </div>
+  </section>
+
+  <!-- Doorgeven aan speler 3 -->
+  <section class="screen handoff" data-screen="handoff3" data-player="3" hidden>
+    <div class="content center">
+      <div class="handoff-icon" aria-hidden="true">📱</div>
+      <h2>Geef de telefoon aan speler 3</h2>
+      <p class="lead">Speler 1 en 2: niets verklappen!</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="to-p3">Ik ben speler 3</button>
+    </div>
+  </section>
+
+  <!-- Speler 3: luisteren en raden -->
+  <section class="screen" data-screen="p3" data-player="3" hidden>
+    <header class="topbar">
+      <span class="chip">Speler 3</span>
+      <button class="link" type="button" data-action="abort">Stoppen</button>
+    </header>
+    <div class="content">
+      <h2>Luister en raad</h2>
+      <p class="lead">Je hoort de imitatie van speler 2, weer omgedraaid. Wat zei speler 1 oorspronkelijk? <strong>Raad het hardop.</strong></p>
+      <button class="btn play big" type="button" data-action="play-rev-imitation"
+              data-label="▶ Speel af">▶ Speel af</button>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="reveal">Onthul origineel</button>
+    </div>
+  </section>
+
+  <!-- Onthulling -->
+  <section class="screen" data-screen="reveal" hidden>
+    <header class="topbar">
+      <span class="chip">Onthulling</span>
+    </header>
+    <div class="content">
+      <h2>Wat zei speler 1?</h2>
+      <p class="lead">Vergelijk het origineel met wat speler 3 hoorde. Was de gok goed?</p>
+      <div class="card" data-player="1">
+        <p class="card-title">Origineel van speler 1 <span class="dur" data-dur="original"></span></p>
+        <button class="btn play" type="button" data-action="play-original"
+                data-label="▶ Speel origineel">▶ Speel origineel</button>
+      </div>
+      <div class="card" data-player="3">
+        <p class="card-title">Imitatie van speler 2, omgedraaid <span class="dur" data-dur="imitation"></span></p>
+        <button class="btn play" type="button" data-action="play-rev-imitation"
+                data-label="▶ Speel imitatie omgedraaid">▶ Speel imitatie omgedraaid</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="new-round">Nieuwe ronde</button>
+    </div>
+  </section>
+
+</main>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
