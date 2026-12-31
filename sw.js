@@ -1,5 +1,5 @@
 /* Service worker: app-shell offline beschikbaar maken. Opnames worden nooit opgeslagen. */
-const CACHE = 'achterstevoren-v2';
+const CACHE = 'achterstevoren-v3';
 const ASSETS = [
   './',
   './index.html',

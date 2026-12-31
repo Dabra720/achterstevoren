@@ -206,8 +206,12 @@
     </header>
     <div class="content">
       <h1>Omschrijf het!</h1>
-      <p class="lead">Omschrijf 5 woorden aan je team zonder het woord zelf te noemen. Je hebt 30 seconden. Elk geraden woord is 1 punt, het eerste team met 30 punten wint.</p>
+      <p class="lead">Omschrijf 5 woorden aan je team zonder het woord zelf te noemen. Je hebt 30 seconden. Alles geraden? Dan krijg je een tweede kaart. Elk geraden woord is 1 punt, bij 30 punten win je. Haalt team 1 dat als eerste, dan krijgt team 2 nog één beurt.</p>
       <div class="team-list"></div>
+      <label class="check option">
+        <input class="chance-toggle" type="checkbox">
+        <span>🎲 Kans<small>Gooi voor elke beurt 0, 1 of 2. Dat gaat van je punten af.</small></span>
+      </label>
     </div>
     <div class="actions">
       <button class="btn primary big" type="button" data-action="od-start">Start spel</button>
@@ -224,8 +228,13 @@
       <h2></h2>
       <p class="lead">Neem de telefoon en zorg dat alleen jij het scherm ziet. De tijd loopt zodra je op start tikt.</p>
       <div class="scores"></div>
+      <div class="die-box">
+        <div class="die">?</div>
+        <p class="die-text" role="status"></p>
+      </div>
     </div>
     <div class="actions">
+      <button class="btn primary big" type="button" data-action="od-roll">🎲 Gooi de dobbelsteen</button>
       <button class="btn primary big" type="button" data-action="od-turn">Start 30 seconden</button>
     </div>
   </section>
@@ -245,7 +254,7 @@
       <ul class="word-list"></ul>
     </div>
     <div class="actions">
-      <button class="btn secondary" type="button" data-action="od-early">Eerder klaar</button>
+      <button class="btn secondary" type="button" data-action="od-guessed"></button>
     </div>
   </section>
 

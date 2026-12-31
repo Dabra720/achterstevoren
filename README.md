@@ -3,7 +3,7 @@
 Partyspellen voor één telefoon. Vanuit het menu kies je een spel:
 
 - **Achterstevoren** (3 spelers), hieronder beschreven.
-- **Omschrijf het!** (2 teams van 1 tot 6 spelers). Om de beurt omschrijft een speler 5 woorden aan het eigen team, zonder het woord zelf te noemen. Na 30 seconden vink je af wat geraden is. Elk woord is 1 punt; het eerste team met 30 punten wint.
+- **Omschrijf het!** (2 teams van 1 tot 6 spelers). Om de beurt omschrijft een speler 5 woorden aan het eigen team, zonder het woord zelf te noemen. Na 30 seconden vink je af wat geraden is. Alles geraden binnen de tijd? Dan komt er één tweede kaart met 5 woorden. Elk woord is 1 punt en je speelt tot 30 punten. Haalt team 1 de 30, dan krijgt team 2 nog één beurt; de hoogste score wint en gelijkspel kan. Met de optie *Kans* gooit elke speler vooraf 0, 1 of 2, en dat gaat van de punten af (de totaalscore zakt nooit onder 0).
 
 ## Achterstevoren
 
@@ -11,7 +11,7 @@ Speler 1 spreekt in het geheim iets in. Speler 2 hoort dat achterstevoren en doe
 
 - Gewone HTML, CSS en JavaScript: geen backend, geen accounts, geen build-stap.
 - Alle audio wordt lokaal verwerkt en staat alleen tijdens de ronde in het geheugen. Er wordt niets geüpload of opgeslagen.
-- *Omschrijf het!* bewaart alleen de teamnamen en de nog niet gebruikte woorden, lokaal op de telefoon (`localStorage`).
+- *Omschrijf het!* bewaart alleen de teamnamen, de optie *Kans* en de nog niet gebruikte woorden, lokaal op de telefoon (`localStorage`).
 - Installeerbaar als PWA (beginschermicoon, werkt offline na het eerste bezoek).
 
 ## Bestanden
@@ -67,7 +67,7 @@ Open daarna <http://localhost:8000> in Chrome, Edge of Safari op je computer. Py
 
 Op de gratis versie van GitHub moet de repository openbaar zijn om Pages te gebruiken.
 
-**Updates:** push nieuwe bestanden naar `main`. De service worker haalt eerst de nieuwste versie van het netwerk en valt alleen offline terug op de cache. Verhoog bij grote wijzigingen `CACHE` in `sw.js` (bijvoorbeeld van `-v2` naar `-v3`), dan worden oude bestanden opgeruimd.
+**Updates:** push nieuwe bestanden naar `main`. De service worker haalt eerst de nieuwste versie van het netwerk en valt alleen offline terug op de cache. Verhoog bij grote wijzigingen `CACHE` in `sw.js` (bijvoorbeeld van `-v3` naar `-v4`), dan worden oude bestanden opgeruimd.
 
 ### Installeren op de telefoon
 

@@ -1,4 +1,4 @@
-/* Omschrijf het! – twee teams, 30 seconden, 5 woorden, wie het eerst 30 punten heeft wint. */
+/* Omschrijf het! – twee teams, 30 seconden, 5 woorden, 30 punten om te winnen (met gelijke beurten). */
 (function () {
   'use strict';
 
@@ -6,7 +6,9 @@
 
   var MIN_PLAYERS = 1;
   var MAX_PLAYERS = 6;
-  var WORDS_PER_TURN = 5;
+  var WORDS_PER_CARD = 5;
+  var MAX_CARDS = 2;        // alles geraden? dan nog een kaart binnen dezelfde 30 seconden
+  var DIE = [0, 1, 2];      // optie ‘Kans’: worp gaat van de punten af
   var TURN_SECONDS = 30;
   var WIN_SCORE = 30;
   var TAP_GUARD_MS = 500;   // vlak na een schermwissel tikken negeren (dubbeltik, tijd net om)
@@ -22,7 +24,7 @@
   }
   function points(n) { return n + (n === 1 ? ' punt' : ' punten'); }
 
-  /* ---------- Opslag: alleen teamnamen en de nog niet gebruikte woorden ---------- */
+  /* ---------- Opslag: alleen teamnamen, de optie Kans en de nog niet gebruikte woorden ---------- */
 
   function load() {
     try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (_) { return {}; }
@@ -31,7 +33,8 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         teams: teams.map(function (t) { return { name: t.name, players: t.players }; }),
-        deck: deck
+        deck: deck,
+        chance: chance
       }));
     } catch (_) { /* privémodus of vol: spel werkt gewoon door */ }
   }
@@ -51,7 +54,10 @@
     : [{ name: '', players: ['', ''] }, { name: '', players: ['', ''] }];
   var deck = Array.isArray(stored.deck) ? stored.deck : [];
 
-  var turn = { team: 0, words: [] };
+  var chance = stored.chance === true;
+
+  // cards: de kaarten van deze beurt; roll: worp van de dobbelsteen (null = nog niet gegooid)
+  var turn = { team: 0, cards: [], roll: null };
   var lastSwitch = 0;
 
   function teamName(i) { return teams[i].name.trim() || 'Team ' + (i + 1); }
@@ -78,11 +84,11 @@
   }
 
   function drawWords() {
-    if (deck.length < WORDS_PER_TURN) {
+    if (deck.length < WORDS_PER_CARD) {
       var rest = deck;
       deck = shuffle(window.WOORDEN.filter(function (w) { return rest.indexOf(w) === -1; })).concat(rest);
     }
-    var words = deck.splice(-WORDS_PER_TURN);
+    var words = deck.splice(-WORDS_PER_CARD);
     save();
     return words;
   }
@@ -90,6 +96,7 @@
   /* ---------- Teams maken ---------- */
 
   function renderSetup() {
+    $('.chance-toggle').checked = chance;
     var root = $('.team-list');
     root.textContent = '';
     teams.forEach(function (team, i) {
@@ -173,8 +180,57 @@
     var s = screenEl('od-ready');
     $('.chip', s).textContent = teamName(turn.team);
     $('h2', s).textContent = currentPlayer() + ' is aan de beurt';
+    var lead = $('.lead', s);
+    var behind = teams[0].score - teams[1].score;
+    var lastChance = isLastChance();
+    lead.classList.toggle('last-chance', lastChance);
+    lead.textContent = lastChance
+      ? 'Laatste kans! ' + teamName(0) + ' heeft ' + points(teams[0].score) + '. Haal er deze beurt ' + behind + ' voor gelijkspel, of meer om te winnen.'
+      : 'Neem de telefoon en zorg dat alleen jij het scherm ziet. De tijd loopt zodra je op start tikt.';
     renderScores($('.scores', s));
+
+    turn.roll = null;
+    $('.die-box', s).hidden = !chance;
+    $('.die', s).textContent = '?';
+    $('.die-text', s).textContent = 'Gooi eerst de dobbelsteen. Wat je gooit, gaat van je punten af.';
+    var roll = $('[data-action="od-roll"]', s);
+    roll.hidden = !chance;
+    roll.disabled = false;
+    $('[data-action="od-turn"]', s).hidden = chance;
     go('od-ready');
+  }
+
+  // Team 1 begint altijd; haalt dat de 30, dan krijgt team 2 nog één beurt.
+  function isLastChance() { return turn.team === 1 && teams[0].score >= WIN_SCORE; }
+
+  /* ---------- Dobbelsteen (optie Kans) ---------- */
+
+  var rolling = null;
+
+  function rollDie() {
+    if (rolling || turn.roll !== null) return;
+    var s = screenEl('od-ready');
+    var die = $('.die', s);
+    var result = DIE[Math.floor(Math.random() * DIE.length)];
+    var ticks = 0;
+    $('[data-action="od-roll"]', s).disabled = true;
+    die.classList.add('is-rolling');
+    rolling = setInterval(function () {
+      if (++ticks < 10) { die.textContent = DIE[ticks % DIE.length]; return; }
+      stopRolling();
+      turn.roll = result;
+      die.textContent = result;
+      $('.die-text', s).textContent = result ? (result === 1 ? 'Er gaat ' : 'Er gaan ') + points(result) + ' af.' : 'Geluk! Er gaat niets af.';
+      $('[data-action="od-roll"]', s).hidden = true;
+      $('[data-action="od-turn"]', s).hidden = false;
+      lastSwitch = Date.now();
+    }, 80);
+  }
+
+  function stopRolling() {
+    clearInterval(rolling);
+    rolling = null;
+    $('.die').classList.remove('is-rolling');
   }
 
   var timer = null;
@@ -185,13 +241,11 @@
     try { App.ensureContext(); } catch (_) {}
     App.setAudioSession('playback');
 
-    turn.words = drawWords();
+    turn.cards = [];
     var s = screenEl('od-play');
     $('.chip', s).textContent = teamName(turn.team);
     $('h2', s).textContent = currentPlayer() + ', omschrijf!';
-    var list = $('.word-list', s);
-    list.textContent = '';
-    turn.words.forEach(function (w) { list.appendChild(el('li', '', w)); });
+    nextCard();
 
     go('od-play');
     keepAwake(true);
@@ -201,13 +255,29 @@
     tick();
   }
 
+  function nextCard() {
+    var words = drawWords();
+    turn.cards.push(words);
+    var s = screenEl('od-play');
+    var list = $('.word-list', s);
+    list.textContent = '';
+    words.forEach(function (w) { list.appendChild(el('li', '', w)); });
+    $('[data-action="od-guessed"]', s).textContent =
+      turn.cards.length < MAX_CARDS ? 'Alles geraden · volgende kaart' : 'Alles geraden · klaar';
+    lastSwitch = Date.now();
+  }
+
+  function allGuessed() {
+    if (turn.cards.length < MAX_CARDS) nextCard(); else endTurn(true);
+  }
+
   function tick() {
     var left = Math.max(0, deadline - Date.now());
     var s = screenEl('od-play');
     $('.timer-num', s).textContent = Math.ceil(left / 1000);
     $('.timer-fill', s).style.transform = 'scaleX(' + left / (TURN_SECONDS * 1000) + ')';
     $('.timer', s).classList.toggle('is-low', left <= 5000);
-    if (left <= 0) { signal(); endTurn(true); }
+    if (left <= 0) { signal(); endTurn(false); }
   }
 
   function stopTimer() {
@@ -216,21 +286,26 @@
     keepAwake(false);
   }
 
-  function endTurn(timeUp) {
+  // Eerdere kaarten waren helemaal geraden en staan dus al aangevinkt; de laatste alleen bij allDone.
+  function endTurn(allDone) {
     stopTimer();
     var s = screenEl('od-check');
     $('.chip', s).textContent = teamName(turn.team);
-    $('h2', s).textContent = timeUp ? 'Tijd is om!' : 'Klaar!';
+    $('h2', s).textContent = allDone ? 'Alles geraden!' : 'Tijd is om!';
     var list = $('.check-list', s);
     list.textContent = '';
-    turn.words.forEach(function (w) {
-      var label = el('label', 'check');
-      var box = el('input');
-      box.type = 'checkbox';
-      box.addEventListener('change', updateCheck);
-      label.appendChild(box);
-      label.appendChild(el('span', '', w));
-      list.appendChild(label);
+    turn.cards.forEach(function (words, c) {
+      if (turn.cards.length > 1) list.appendChild(el('p', 'card-label', 'Kaart ' + (c + 1)));
+      words.forEach(function (w) {
+        var label = el('label', 'check');
+        var box = el('input');
+        box.type = 'checkbox';
+        box.checked = allDone || c < turn.cards.length - 1;
+        box.addEventListener('change', updateCheck);
+        label.appendChild(box);
+        label.appendChild(el('span', '', w));
+        list.appendChild(label);
+      });
     });
     updateCheck();
     go('od-check');
@@ -240,22 +315,30 @@
     return document.querySelectorAll('.check-list input:checked').length;
   }
   function updateCheck() {
-    $('[data-action="od-confirm"]').textContent = 'Bevestig · ' + points(checkedCount());
+    var n = checkedCount();
+    var sum = turn.roll ? n + ' − ' + turn.roll + ' = ' + points(n - turn.roll).replace('-', '−') : points(n);
+    $('[data-action="od-confirm"]').textContent = 'Bevestig · ' + sum;
   }
 
   function confirmTurn() {
     var t = teams[turn.team];
-    t.score += checkedCount();
-    if (t.score >= WIN_SCORE) { showWinner(); return; }
+    t.score = Math.max(0, t.score + checkedCount() - (turn.roll || 0));
     t.turns++;
+    // Pas na de beurt van team 2 hebben beide teams evenveel beurten gehad.
+    if (turn.team === 1 && Math.max(teams[0].score, teams[1].score) >= WIN_SCORE) { showWinner(); return; }
     turn.team = 1 - turn.team;
     showReady();
   }
 
   function showWinner() {
     var s = screenEl('od-winner');
-    $('h2', s).textContent = teamName(turn.team) + ' wint!';
-    $('.lead', s).textContent = 'Met ' + points(teams[turn.team].score) + '. Gefeliciteerd!';
+    var draw = teams[0].score === teams[1].score;
+    turn.team = teams[0].score > teams[1].score ? 0 : 1;
+    $('.handoff-icon', s).textContent = draw ? '🤝' : '🏆';
+    $('h2', s).textContent = draw ? 'Gelijkspel!' : teamName(turn.team) + ' wint!';
+    $('.lead', s).textContent = draw
+      ? 'Allebei ' + points(teams[0].score) + '. Goed gespeeld!'
+      : 'Met ' + points(teams[turn.team].score) + '. Gefeliciteerd!';
     renderScores($('.scores', s));
     go('od-winner');
   }
@@ -301,6 +384,8 @@
     return function (btn) { if (Date.now() - lastSwitch >= TAP_GUARD_MS) fn(btn); };
   }
 
+  $('.chance-toggle').addEventListener('change', function (e) { chance = e.target.checked; });
+
   function openSetup() { renderSetup(); go('od-setup'); }
 
   App.addActions({
@@ -319,12 +404,13 @@
     },
     'od-start': guarded(function () { save(); startGame(); }),
     'od-turn': guarded(startTurn),
-    'od-early': guarded(function () { endTurn(false); }),
+    'od-roll': guarded(rollDie),
+    'od-guessed': guarded(allGuessed),
     'od-confirm': guarded(confirmTurn),
     'od-again': guarded(startGame),
     'od-teams': guarded(openSetup),
     'od-abort': function () {
-      if (window.confirm('Spel stoppen? De punten worden gewist.')) { stopTimer(); openSetup(); }
+      if (window.confirm('Spel stoppen? De punten worden gewist.')) { stopTimer(); stopRolling(); openSetup(); }
     }
   });
 })();
