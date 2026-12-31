@@ -1,11 +1,13 @@
 /* Service worker: app-shell offline beschikbaar maken. Opnames worden nooit opgeslagen. */
-const CACHE = 'achterstevoren-v1';
+const CACHE = 'achterstevoren-v2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './audio.js',
   './app.js',
+  './woorden.js',
+  './omschrijven.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

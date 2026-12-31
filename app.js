@@ -1,4 +1,4 @@
-/* Achterstevoren – spelverloop, opnemen en afspelen. */
+/* Menu en schermwissels, plus het spel Achterstevoren (spelverloop, opnemen en afspelen). */
 (function () {
   'use strict';
 
@@ -15,7 +15,7 @@
 
   // Alle audio van de ronde staat alleen in deze variabelen (in het geheugen).
   var game = {
-    screen: 'start',
+    screen: 'menu',
     original: null,          // opname speler 1 (vooruit) – pas afspeelbaar bij de onthulling
     reversedOriginal: null,  // wat speler 2 hoort
     imitation: null,         // opname speler 2 (vooruit)
@@ -407,6 +407,8 @@
   }
 
   var actions = {
+    'menu': function () { newRound(); show('menu'); },
+    'open-achterstevoren': function () { show('start'); },
     'start': function () {
       try { ensureContext(); } catch (_) {}
       setAudioSession('playback');
@@ -460,6 +462,14 @@
     var fn = actions[btn.dataset.action];
     if (fn) fn(btn);
   });
+
+  // Gedeeld met de andere spellen (elk spel heeft een eigen bestand).
+  window.App = {
+    show: show,
+    ensureContext: ensureContext,
+    setAudioSession: setAudioSession,
+    addActions: function (more) { Object.keys(more).forEach(function (k) { actions[k] = more[k]; }); }
+  };
 
   // App naar de achtergrond: geluid stoppen en een lopende opname netjes afronden.
   function onHide() {

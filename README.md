@@ -1,22 +1,38 @@
 # Achterstevoren
 
-Een partyspel voor drie spelers met één telefoon. Speler 1 spreekt in het geheim iets in. Speler 2 hoort dat achterstevoren en doet de klanken na. Speler 3 hoort die imitatie weer omgedraaid en raadt wat speler 1 oorspronkelijk zei.
+Partyspellen voor één telefoon. Vanuit het menu kies je een spel:
+
+- **Achterstevoren** (3 spelers), hieronder beschreven.
+- **Omschrijf het!** (2 teams van 1 tot 6 spelers). Om de beurt omschrijft een speler 5 woorden aan het eigen team, zonder het woord zelf te noemen. Na 30 seconden vink je af wat geraden is. Elk woord is 1 punt; het eerste team met 30 punten wint.
+
+## Achterstevoren
+
+Speler 1 spreekt in het geheim iets in. Speler 2 hoort dat achterstevoren en doet de klanken na. Speler 3 hoort die imitatie weer omgedraaid en raadt wat speler 1 oorspronkelijk zei.
 
 - Gewone HTML, CSS en JavaScript: geen backend, geen accounts, geen build-stap.
 - Alle audio wordt lokaal verwerkt en staat alleen tijdens de ronde in het geheugen. Er wordt niets geüpload of opgeslagen.
+- *Omschrijf het!* bewaart alleen de teamnamen en de nog niet gebruikte woorden, lokaal op de telefoon (`localStorage`).
 - Installeerbaar als PWA (beginschermicoon, werkt offline na het eerste bezoek).
 
 ## Bestanden
 
 | Bestand | Inhoud |
 |---|---|
-| `index.html` | Alle schermen van het spel |
+| `index.html` | Het menu en alle schermen van de spellen |
 | `styles.css` | Opmaak voor kleine schermen |
 | `audio.js` | Opnameformaat kiezen, decoderen, samples per kanaal omkeren, stilte wegknippen |
-| `app.js` | Spelverloop, opnemen (`getUserMedia` + `MediaRecorder`), afspelen, foutmeldingen |
+| `app.js` | Menu en schermwissels, plus *Achterstevoren*: spelverloop, opnemen (`getUserMedia` + `MediaRecorder`), afspelen, foutmeldingen |
+| `omschrijven.js` | *Omschrijf het!*: teams, beurten, timer en punten |
+| `woorden.js` | Woordenlijst voor *Omschrijf het!*; hier kun je zelf woorden toevoegen |
 | `manifest.webmanifest`, `sw.js`, `icons/` | PWA-installatie en offline gebruik |
 | `serve.mjs` | Kleine lokale testserver (alleen voor ontwikkelen) |
 | `.nojekyll` | Zorgt dat GitHub Pages de bestanden ongewijzigd serveert |
+
+## Een spel toevoegen
+
+1. Zet in `index.html` een kaart in het menu (`data-action="open-mijnspel"`) en de schermen (`<section class="screen" data-screen="..." hidden>`).
+2. Maak een eigen bestand, bijvoorbeeld `mijnspel.js`, dat de knoppen koppelt met `App.addActions({ ... })` en van scherm wisselt met `App.show('...')`. Laad het in `index.html` na `app.js`.
+3. Voeg het bestand toe aan `ASSETS` in `sw.js` en verhoog `CACHE`.
 
 ## Lokaal testen
 
@@ -51,18 +67,18 @@ Open daarna <http://localhost:8000> in Chrome, Edge of Safari op je computer. Py
 
 Op de gratis versie van GitHub moet de repository openbaar zijn om Pages te gebruiken.
 
-**Updates:** push nieuwe bestanden naar `main`. De service worker haalt eerst de nieuwste versie van het netwerk en valt alleen offline terug op de cache. Verhoog bij grote wijzigingen `CACHE` in `sw.js` (`achterstevoren-v2`), dan worden oude bestanden opgeruimd.
+**Updates:** push nieuwe bestanden naar `main`. De service worker haalt eerst de nieuwste versie van het netwerk en valt alleen offline terug op de cache. Verhoog bij grote wijzigingen `CACHE` in `sw.js` (bijvoorbeeld van `-v2` naar `-v3`), dan worden oude bestanden opgeruimd.
 
 ### Installeren op de telefoon
 
 - **iPhone (Safari):** open het adres en tik op **Deel › Zet op beginscherm**.
 - **Android (Chrome):** open het adres en tik op **⋮ › App installeren** (of *Toevoegen aan startscherm*).
 
-## Eén volledige ronde handmatig doorlopen
+## Eén volledige ronde Achterstevoren handmatig doorlopen
 
 Zet het geluid aan. Op iPhone met iOS 16 of ouder moet ook de stille modus (schakelaar of Actieknop) uit staan.
 
-1. **Start:** tik op *Start ronde*.
+1. **Start:** kies *Achterstevoren* in het menu en tik op *Start ronde*.
 2. **Speler 1:** tik op *● Start opname*. De browser vraagt om toegang tot de microfoon; kies *Sta toe*. De rode stip pulseert, de niveaumeter beweegt en de teller loopt. Zeg bijvoorbeeld "pindakaas" en tik op *■ Stop opname*.
    - Controleer: het label wordt *Opname klaar · microfoon uit* en het microfoonsymbool in de statusbalk of adresbalk verdwijnt.
    - Probeer *↺ Opnieuw opnemen* een keer. De nieuwe opname vervangt de oude.

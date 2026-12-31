@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Achterstevoren</title>
-  <meta name="description" content="Partyspel voor drie spelers: spreek in, luister achterstevoren, doe na en raad.">
+  <meta name="description" content="Partyspellen op één telefoon: Achterstevoren en Omschrijf het!">
   <meta name="theme-color" content="#15122e">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
@@ -18,8 +18,38 @@
 <body>
 <main id="app">
 
-  <!-- Startscherm -->
-  <section class="screen" data-screen="start">
+  <!-- Menu: elk spel is een kaart. Nieuw spel? Voeg hier een knop toe met een eigen data-action. -->
+  <section class="screen" data-screen="menu">
+    <div class="content">
+      <p class="eyebrow">Partyspellen · 1 telefoon</p>
+      <h1>Kies een spel</h1>
+      <div class="game-list">
+        <button class="game-card" type="button" data-action="open-achterstevoren" data-player="1">
+          <span class="game-icon" aria-hidden="true">🎙️</span>
+          <span class="game-text">
+            <span class="game-title">Achterstevoren</span>
+            <span class="game-desc">Spreek in, luister achterstevoren, doe na en raad.</span>
+            <span class="game-meta">3 spelers</span>
+          </span>
+        </button>
+        <button class="game-card" type="button" data-action="open-omschrijven" data-player="3">
+          <span class="game-icon" aria-hidden="true">⏱️</span>
+          <span class="game-text">
+            <span class="game-title">Omschrijf het!</span>
+            <span class="game-desc">Omschrijf 5 woorden in 30 seconden aan je team.</span>
+            <span class="game-meta">2 teams van 1 tot 6 spelers</span>
+          </span>
+        </button>
+      </div>
+      <p class="note install-hint" hidden>Tip: tik in Safari op <strong>Deel</strong> › <strong>Zet op beginscherm</strong> om de app te installeren.</p>
+    </div>
+  </section>
+
+  <!-- Achterstevoren: startscherm -->
+  <section class="screen" data-screen="start" hidden>
+    <header class="topbar">
+      <button class="link" type="button" data-action="menu">‹ Menu</button>
+    </header>
     <div class="content">
       <p class="eyebrow">3 spelers · 1 telefoon</p>
       <h1>Achter&shy;stevoren</h1>
@@ -29,7 +59,6 @@
         <li><span class="dot p3"></span><span><strong>Speler 3</strong> hoort die imitatie weer omgedraaid en raadt hardop wat speler 1 zei.</span></li>
       </ol>
       <p class="note">Zet het geluid van je telefoon aan. Speler 2 en 3 mogen het origineel niet horen.</p>
-      <p class="note install-hint" hidden>Tip: tik in Safari op <strong>Deel</strong> › <strong>Zet op beginscherm</strong> om de app te installeren.</p>
     </div>
     <div class="actions">
       <button class="btn primary big" type="button" data-action="start">Start ronde</button>
@@ -149,6 +178,7 @@
   <section class="screen" data-screen="reveal" hidden>
     <header class="topbar">
       <span class="chip">Onthulling</span>
+      <button class="link" type="button" data-action="menu">Menu</button>
     </header>
     <div class="content">
       <h2>Wat zei speler 1?</h2>
@@ -169,8 +199,91 @@
     </div>
   </section>
 
+  <!-- Omschrijf het!: teams maken -->
+  <section class="screen" data-screen="od-setup" hidden>
+    <header class="topbar">
+      <button class="link" type="button" data-action="menu">‹ Menu</button>
+    </header>
+    <div class="content">
+      <h1>Omschrijf het!</h1>
+      <p class="lead">Omschrijf 5 woorden aan je team zonder het woord zelf te noemen. Je hebt 30 seconden. Elk geraden woord is 1 punt, het eerste team met 30 punten wint.</p>
+      <div class="team-list"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="od-start">Start spel</button>
+    </div>
+  </section>
+
+  <!-- Omschrijf het!: wie is er aan de beurt -->
+  <section class="screen" data-screen="od-ready" hidden>
+    <header class="topbar">
+      <span class="chip"></span>
+      <button class="link" type="button" data-action="od-abort">Stoppen</button>
+    </header>
+    <div class="content">
+      <h2></h2>
+      <p class="lead">Neem de telefoon en zorg dat alleen jij het scherm ziet. De tijd loopt zodra je op start tikt.</p>
+      <div class="scores"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="od-turn">Start 30 seconden</button>
+    </div>
+  </section>
+
+  <!-- Omschrijf het!: omschrijven -->
+  <section class="screen" data-screen="od-play" hidden>
+    <header class="topbar">
+      <span class="chip"></span>
+      <button class="link" type="button" data-action="od-abort">Stoppen</button>
+    </header>
+    <div class="content">
+      <h2></h2>
+      <div class="timer" role="timer">
+        <span class="timer-num">30</span>
+        <div class="timer-bar" aria-hidden="true"><div class="timer-fill"></div></div>
+      </div>
+      <ul class="word-list"></ul>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" type="button" data-action="od-early">Eerder klaar</button>
+    </div>
+  </section>
+
+  <!-- Omschrijf het!: geraden woorden afvinken -->
+  <section class="screen" data-screen="od-check" hidden>
+    <header class="topbar">
+      <span class="chip"></span>
+      <button class="link" type="button" data-action="od-abort">Stoppen</button>
+    </header>
+    <div class="content">
+      <h2></h2>
+      <p class="lead">Vink aan welke woorden geraden zijn.</p>
+      <div class="check-list"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="od-confirm">Bevestig</button>
+    </div>
+  </section>
+
+  <!-- Omschrijf het!: winnaar -->
+  <section class="screen" data-screen="od-winner" hidden>
+    <div class="content center">
+      <div class="handoff-icon" aria-hidden="true">🏆</div>
+      <h2></h2>
+      <p class="lead"></p>
+      <div class="scores"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-action="od-again">Nog een keer</button>
+      <button class="btn secondary" type="button" data-action="od-teams">Teams aanpassen</button>
+      <button class="btn secondary" type="button" data-action="menu">Naar het menu</button>
+    </div>
+  </section>
+
 </main>
 <script src="audio.js"></script>
 <script src="app.js"></script>
+<script src="woorden.js"></script>
+<script src="omschrijven.js"></script>
 </body>
 </html>
